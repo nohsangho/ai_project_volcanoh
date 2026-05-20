@@ -1,0 +1,45 @@
+name: AI Workflow Check
+
+on:
+  push:
+    # main 브랜치에 push될 때만 실행합니다.
+    branches:
+      - main
+
+jobs:
+  check-project-files:
+    # GitHub Actions가 Ubuntu 환경에서 실행되도록 설정합니다.
+    runs-on: ubuntu-latest
+
+    steps:
+      # 저장소 코드를 가져옵니다.
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 사용자에게 실행 로그를 보여줍니다.
+      - name: Print workflow messages
+        run: |
+          echo "코드 수정이 일어났습니다."
+          echo "AI Workflow 자동화가 실행되었습니다."
+          echo "자동 검사 완료"
+
+      # 현재 프로젝트 파일 목록을 확인합니다.
+      - name: Show project files
+        run: |
+          echo "현재 프로젝트 파일 목록:"
+          ls -la
+
+      # 필수 파일이 모두 존재하는지 검사합니다.
+      # 하나라도 없으면 GitHub Actions가 실패하도록 exit 1을 실행합니다.
+      - name: Check required files
+        run: |
+          required_files=("index.html" "script.js" "style.css" "README.md")
+
+          for file in "${required_files[@]}"; do
+            if [ ! -f "$file" ]; then
+              echo "필수 파일이 없습니다: $file"
+              exit 1
+            fi
+          done
+
+          echo "모든 필수 파일이 존재합니다."
